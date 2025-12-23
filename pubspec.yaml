@@ -1,0 +1,13 @@
+name: secure_nonce
+description: A cryptographically secure nonce generator for Dart. Generate random nonces as hex, bytes, base64, or alphanumeric strings using cryptographically secure random number generation.
+version: 1.0.0
+homepage: https://github.com/CodeSagePath/secure_nonce
+repository: https://github.com/CodeSagePath/secure_nonce
+issue_tracker: https://github.com/CodeSagePath/secure_nonce/issues
+
+environment:
+  sdk: ^3.0.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

@@ -1,47 +1,38 @@
 // ignore_for_file: avoid_print
+library;
 
 import 'package:secure_nonce/secure_nonce.dart';
 
 void main() {
   final nonce = SecureNonce();
 
-  print('=== Secure Nonce Generator Examples ===\n');
+  print('secure_nonce examples\n');
 
-  // Generate hex nonces of different lengths
-  print('Hex Nonces:');
-  print('  8 bytes (16 chars):  ${nonce.generate(8)}');
-  print('  16 bytes (32 chars): ${nonce.generate(16)}');
-  print('  32 bytes (64 chars): ${nonce.generate(32)}');
+  // Basic hex nonce - most common use case
+  print('Hex nonces:');
+  print('  16 bytes: ${nonce.generate(16)}');
+  print('  32 bytes: ${nonce.generate(32)}');
   print('');
 
-  // Generate raw bytes
-  print('Raw Bytes:');
-  final bytes = nonce.generateBytes(16);
-  print('  16 bytes: $bytes');
+  // Raw bytes for crypto operations
+  print('Raw bytes (for encryption/hashing):');
+  final iv = nonce.generateBytes(16);
+  print('  AES IV: $iv');
   print('');
 
-  // Generate base64 nonces
-  print('Base64 Nonces:');
-  print('  16 bytes: ${nonce.generateBase64(16)}');
-  print('  24 bytes: ${nonce.generateBase64(24)}');
+  // Base64 for APIs and headers
+  print('Base64 (for headers/cookies):');
+  print('  Token: ${nonce.generateBase64(24)}');
   print('');
 
-  // Generate URL-safe base64 nonces
-  print('URL-safe Base64 Nonces:');
-  print('  16 bytes: ${nonce.generateBase64Url(16)}');
-  print('  24 bytes: ${nonce.generateBase64Url(24)}');
+  // URL-safe base64 - no encoding needed in URLs
+  print('URL-safe base64:');
+  final token = nonce.generateBase64Url(24);
+  print('  https://example.com/verify?token=$token');
   print('');
 
-  // Generate alphanumeric nonces
-  print('Alphanumeric Nonces:');
-  print('  12 chars: ${nonce.generateAlphanumeric(12)}');
-  print('  24 chars: ${nonce.generateAlphanumeric(24)}');
-  print('  32 chars: ${nonce.generateAlphanumeric(32)}');
-  print('');
-
-  // Demonstrate uniqueness
-  print('Uniqueness Demonstration (5 hex nonces of 16 bytes):');
-  for (var i = 1; i <= 5; i++) {
-    print('  $i: ${nonce.generate(16)}');
-  }
+  // Alphanumeric for user-facing codes
+  print('Alphanumeric (human-readable):');
+  print('  Invite code: ${nonce.generateAlphanumeric(8)}');
+  print('  Order ID: ${nonce.generateAlphanumeric(12)}');
 }

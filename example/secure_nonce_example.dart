@@ -10,19 +10,21 @@ void main() {
 
   // Basic hex nonce - most common use case
   print('Hex nonces:');
-  print('  16 bytes: ${nonce.generate(16)}');
-  print('  32 bytes: ${nonce.generate(32)}');
+  final hex16 = nonce.generate(16);
+  final hex32 = nonce.generate(32);
+  print('  16 bytes -> ${hex16.length} hex chars: $hex16');
+  print('  32 bytes -> ${hex32.length} hex chars: $hex32');
   print('');
 
   // Raw bytes for crypto operations
   print('Raw bytes (for encryption/hashing):');
   final iv = nonce.generateBytes(16);
-  print('  AES IV: $iv');
+  print('  AES IV (16 bytes): $iv');
   print('');
 
   // Base64 for APIs and headers
   print('Base64 (for headers/cookies):');
-  print('  Token: ${nonce.generateBase64(24)}');
+  print('  Token (24 bytes): ${nonce.generateBase64(24)}');
   print('');
 
   // URL-safe base64 - no encoding needed in URLs

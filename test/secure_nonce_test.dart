@@ -1,8 +1,36 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:secure_nonce/secure_nonce.dart';
 import 'package:test/test.dart';
+
+final class _SequenceRandom implements Random {
+  final List<int> _ints;
+  var _index = 0;
+
+  _SequenceRandom(this._ints);
+
+  @override
+  bool nextBool() => throw UnimplementedError();
+
+  @override
+  double nextDouble() => throw UnimplementedError();
+
+  @override
+  int nextInt(int max) {
+    if (_index >= _ints.length) {
+      throw StateError('SequenceRandom exhausted');
+    }
+    final value = _ints[_index++];
+    if (value < 0 || value >= max) {
+      throw StateError(
+        'SequenceRandom value out of range: $value for max=$max',
+      );
+    }
+    return value;
+  }
+}
 
 void main() {
   group('SecureNonce', () {
@@ -12,7 +40,22 @@ void main() {
       nonce = SecureNonce();
     });
 
+    test('can use an injected Random', () {
+      final injected = _SequenceRandom([0, 1, 255]);
+      final injectedNonce = SecureNonce(random: injected);
+      expect(
+        injectedNonce.generateBytes(3),
+        equals(Uint8List.fromList([0, 1, 255])),
+      );
+    });
+
     group('generate (hex)', () {
+      test('matches bytes-to-hex encoding', () {
+        final injected = _SequenceRandom([0, 1, 16, 255]);
+        final injectedNonce = SecureNonce(random: injected);
+        expect(injectedNonce.generate(4), equals('000110ff'));
+      });
+
       test('generates hex string of correct length', () {
         expect(nonce.generate(8).length, equals(16));
         expect(nonce.generate(16).length, equals(32));
@@ -112,6 +155,12 @@ void main() {
     });
 
     group('generateAlphanumeric', () {
+      test('can be driven by injected Random', () {
+        final injected = _SequenceRandom([0, 61]);
+        final injectedNonce = SecureNonce(random: injected);
+        expect(injectedNonce.generateAlphanumeric(2), equals('A9'));
+      });
+
       test('generates string of exact length', () {
         expect(nonce.generateAlphanumeric(12).length, equals(12));
         expect(nonce.generateAlphanumeric(24).length, equals(24));
